@@ -1,0 +1,44 @@
+/* =========================================================
+   Home Contact ( .hc ) — shared component
+   Used on: home, flooringservices, service-detail, contact
+   ========================================================= */
+
+.hc { position: relative; padding: 100px 0; background: linear-gradient(180deg, #fbefe2 0%, #f5e6d2 100%); }
+.hc__wrap { position: relative; background: #fff; border-radius: 14px; box-shadow: 0 24px 60px rgba(28,13,0,.10); overflow: hidden; display: grid; grid-template-columns: 5fr 7fr; }
+@media (max-width: 991px) { .hc__wrap { grid-template-columns: 1fr; } }
+
+/* Left info panel */
+.hc__info { position: relative; padding: 48px 42px; color: #fff; background: linear-gradient(135deg, #2a1a0c 0%, #4a2d18 100%); overflow: hidden; }
+.hc__info::before { content: ""; position: absolute; inset: 0; background: url("../images/background/pattern-1.png") center/cover; opacity: .08; pointer-events: none; }
+.hc__eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--main-color, #b28333); font-weight: 700; margin-bottom: 16px; position: relative; z-index: 1; }
+.hc__eyebrow i { font-size: 14px; }
+.hc__title { position: relative; z-index: 1; font-size: 32px; line-height: 1.2; font-weight: 700; margin: 0 0 14px; color: #fff; }
+.hc__lead { position: relative; z-index: 1; color: rgba(255,255,255,.78); line-height: 1.65; margin-bottom: 30px; font-size: 15px; }
+.hc__items { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.hc__item { display: flex; gap: 14px; align-items: flex-start; }
+.hc__item-ico { flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; background: rgba(178,131,51,.18); color: var(--main-color, #b28333); display: grid; place-items: center; font-size: 16px; }
+.hc__item-label { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,.55); font-weight: 600; margin-bottom: 2px; }
+.hc__item-value { color: #fff; font-weight: 600; font-size: 15.5px; line-height: 1.45; }
+.hc__item-value a { color: #fff; text-decoration: none; }
+.hc__item-value a:hover { color: var(--main-color, #b28333); }
+
+/* Right form panel */
+.hc__form { padding: 48px 42px; }
+.hc__form-heading { font-size: 22px; font-weight: 700; color: #1c0d00; margin: 0 0 8px; }
+.hc__form-sub { color: #6b5a4a; font-size: 14.5px; line-height: 1.6; margin-bottom: 26px; }
+.hc__alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+.hc__alert--ok { background: #eaf8f1; border: 1px solid #b7e0cc; color: #1f6a4a; }
+.hc__alert--err { background: #fbe9e6; border: 1px solid #e9b7af; color: #8a2e21; }
+.hc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .hc__grid { grid-template-columns: 1fr; } }
+.hc__field { display: flex; flex-direction: column; }
+.hc__field--full { grid-column: 1 / -1; }
+.hc__field label { font-size: 12px; letter-spacing: .3px; font-weight: 600; color: #3a2d21; margin-bottom: 6px; }
+.hc__field input, .hc__field textarea, .hc__field select { width: 100%; padding: 12px 14px; border: 1px solid #e6dccb; border-radius: 8px; background: #fbf7f0; color: #1c0d00; font-size: 14.5px; font-family: inherit; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.hc__field input:focus, .hc__field textarea:focus, .hc__field select:focus { outline: none; border-color: var(--main-color, #b28333); background: #fff; box-shadow: 0 0 0 3px rgba(178,131,51,.15); }
+.hc__field textarea { resize: vertical; min-height: 110px; }
+.hc__actions { margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.hc__submit { appearance: none; border: 0; background: var(--main-color, #b28333); color: #fff; font-weight: 700; font-size: 14.5px; letter-spacing: .5px; text-transform: uppercase; padding: 14px 28px; border-radius: 8px; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.hc__submit:hover { background: #8f6829; transform: translateY(-1px); box-shadow: 0 10px 24px rgba(178,131,51,.35); }
+.hc__note { font-size: 12.5px; color: #8a7a66; }
+.hc__hp { position: absolute; left: -10000px; opacity: 0; }

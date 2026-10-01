@@ -1,0 +1,36 @@
+# Vendor files
+/vendor/
+/node_modules/
+
+# Media files
+*.mp4
+*.mov
+*.avi
+*.wmv
+*.flv
+*.webm
+*.mpg
+*.mpeg
+*.mkv
+*.3gp
+*.ogg
+*.ogv
+*.gif
+*.jpg
+*.jpeg
+*.png
+*.svg
+*.ico
+*.bmp
+*.tiff
+*.psd
+*.ai
+*.eps
+
+# Temporary files
+*.tmp
+*.temp
+dist/
+build/
+*.swp
+*.swo

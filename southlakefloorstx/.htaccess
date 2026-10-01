@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------------
+# Southlake Floors — Apache rewrite + SEO redirects.
+# ---------------------------------------------------------------------
+
+Options -MultiViews +FollowSymLinks -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # --- Base path: "/" on live, "/southlakefloorstx/" on local XAMPP --
+    # Lets every redirect below work in both places without editing.
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
+
+    # --- Private folders + files: never served over HTTP ---------------
+    # inc/ (DB credentials, run.php key), sql/ (schema + migrations),
+    # parts/, logs/, scripts/ (build tools).
+    RewriteRule ^(inc|sql|logs|parts|scripts)(/|$) - [F,L]
+
+    # --- Canonical-URL 301 redirects (SEO consolidation) ---------------
+    # /home, /index → /  (homepage has one URL only)
+    RewriteRule ^(home|index)/?$ %{ENV:BASE} [R=301,L]
+
+    # /projects/{slug} → /projectsgallery/{slug}  (single canonical for projects)
+    RewriteRule ^projects/([^/]+)/?$ %{ENV:BASE}projectsgallery/$1 [R=301,L]
+
+    # /services (index) → /flooringservices  (single canonical for services hub)
+    # NOTE: /services/{slug} is the canonical service-detail URL — do NOT redirect it.
+    RewriteRule ^services/?$ %{ENV:BASE}flooringservices [R=301,L]
+
+    # --- Special files served by PHP ----------------------------------
+    RewriteRule ^sitemap\.xml$           index.php?url=sitemap   [L,QSA]
+    RewriteRule ^robots\.txt$            index.php?url=robots    [L,QSA]
+    RewriteRule ^manifest\.webmanifest$  index.php?url=manifest  [L,QSA]
+    RewriteRule ^manifest\.json$         index.php?url=manifest  [L,QSA]
+    RewriteRule ^llms\.txt$              index.php?url=llms      [L,QSA]
+    RewriteRule ^llms\.md$               index.php?url=llms      [L,QSA]
+
+    # --- Pretty-URL router --------------------------------------------
+    # Skip real files and directories so static assets are served directly.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # /foo            -> index.php?url=foo
+    # /foo/bar        -> index.php?url=foo&puid=bar
+    RewriteRule ^([^/]+)/?$           index.php?url=$1            [L,QSA]
+    RewriteRule ^([^/]+)/([^/]+)/?$   index.php?url=$1&puid=$2    [L,QSA]
+</IfModule>
+
+# --- Cache + compression -------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg              "access plus 1 year"
+    ExpiresByType image/png               "access plus 1 year"
+    ExpiresByType image/webp              "access plus 1 year"
+    ExpiresByType image/svg+xml           "access plus 1 year"
+    ExpiresByType text/css                "access plus 1 month"
+    ExpiresByType application/javascript  "access plus 1 month"
+    ExpiresByType font/woff2              "access plus 1 year"
+</IfModule>
+
+# --- Block sensitive files anywhere in the site --------------------------
+# Database dumps (texas_flooring_cms.sql), logs, backups, env files, docs.
+<FilesMatch "\.(sql|log|ini|bak|old|env|swp|sh)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(DEPLOY\.md|\.env.*|\.htaccess|\.git.*)$">
+    Require all denied
+</FilesMatch>

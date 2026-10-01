@@ -1,0 +1,69 @@
+# =====================================================================
+# Admin area — extra file-level protection.
+# Works on Apache 2.4+ with mod_authz_core + (optional) mod_headers.
+# On Nginx, port these rules into the server block.
+# =====================================================================
+
+# --- Hide the .php extension from admin URLs --------------------------
+# Visit /admin/login   -> serves login.php (internal rewrite)
+# Visit /admin/login.php -> 301 redirects to /admin/login (canonical)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Capture the full absolute path from THE_REQUEST, drop the ".php",
+    # and 301-redirect the browser there. Using an absolute path avoids
+    # Apache guessing and prepending the filesystem prefix.
+    # Skip subfolders like inc/, assets/, uploads/ — those shouldn't be
+    # rewritten (they're internal or blocked by FilesMatch).
+    RewriteCond %{REQUEST_URI} !/(inc|assets|uploads)/ [NC]
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s(/[^\s?]*?)\.php(\?[^\s]*)?\sHTTP [NC]
+    RewriteRule \.php$ %1 [R=301,L,NE]
+
+    # Internally serve the .php file when the clean URL is requested.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([A-Za-z0-9_-]+)/?$ $1.php [L]
+</IfModule>
+
+# --- Deny direct access to bootstrap / helper / layout files ----------
+# Anything under /admin/inc/ must be pulled in via PHP require, never
+# requested over HTTP.
+<FilesMatch "^(bootstrap|helpers|layout_head|layout_foot)\.php$">
+    Require all denied
+</FilesMatch>
+
+# --- Block the usual sensitive file extensions ------------------------
+<FilesMatch "\.(sql|log|ini|bak|old|env|swp)$">
+    Require all denied
+</FilesMatch>
+
+# --- No directory listing inside admin/ -------------------------------
+Options -Indexes
+
+# --- Never let admin pages be framed ----------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Robots-Tag "noindex, nofollow"
+    # Don't let browsers cache authenticated admin responses.
+    Header set Cache-Control "no-store, no-cache, must-revalidate, private"
+    Header set Pragma "no-cache"
+
+    # The service worker must revalidate on every reload so updates
+    # deploy cleanly. Override the parent .htaccess' immutable 1-year
+    # rule on .js files. Scope stays at the SW's own path (/admin/),
+    # so no explicit Service-Worker-Allowed header is needed.
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# --- Optional IP allowlist --------------------------------------------
+# If you always sign in from the same network, uncomment and list your
+# IPs here to lock /admin/ down to those addresses. Leaves login.php
+# reachable from anywhere so you can still emergency-unlock.
+# <RequireAny>
+#     Require ip 203.0.113.10
+#     Require ip 198.51.100.0/24
+# </RequireAny>
